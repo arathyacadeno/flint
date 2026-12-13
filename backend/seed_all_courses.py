@@ -425,9 +425,10 @@ def seed_all():
                         curriculum=None,
                         academic_year=None,
                         material_type="notes",
+                        difficulty_level="medium",
                         summary=pack["summary_overview"],
                         content=pack["material_content"],
-                        created_by=teacher_id,
+                        uploaded_by=teacher_id,
                     )
                 )
 
@@ -497,10 +498,10 @@ def seed_all():
                         academic_year=None,
                         year=2025,
                         topic_tags=[pack["topic1"], pack["topic2"]],
-                        questions_json=qp_questions,
+                        solutions=qp_questions,
                         source="teacher_uploaded",
                         approval_status="approved",
-                        created_by=teacher_id,
+                        uploaded_by=teacher_id,
                     )
                 )
 
@@ -526,6 +527,7 @@ def seed_all():
                         course=course,
                         curriculum=None,
                         academic_year=None,
+                        topic=pack["topic1"],
                         title=sum_title,
                         overview=pack["summary_overview"],
                         key_points=pack["key_points"],
@@ -546,13 +548,11 @@ def seed_all():
                         subject=subj_name,
                         topic=pack["topic1"],
                         description=pack["summary_overview"],
-                        video_url=pack["video_url"],
-                        embed_url=f"https://www.youtube.com/embed/{pack['video_id']}",
-                        provider="youtube",
+                        url=pack["video_url"],
                         course=course,
                         curriculum=None,
                         academic_year=None,
-                        created_by=teacher_id,
+                        added_by=teacher_id,
                     )
                 )
 
@@ -563,11 +563,12 @@ def seed_all():
                     title="MCA (Master of Computer Applications)",
                     stream="Computer Applications",
                     degree_level="Postgraduate",
-                    duration="2 Years",
+                    duration_years=2.0,
                     eligibility="BCA or Bachelor's degree with Mathematics at 10+2 or graduation level (min 50%).",
-                    entrance_exams=["NIMCET", "CUET-PG", "MAH-MCA-CET"],
-                    avg_fees="₹40,000 – ₹3,00,000 total",
-                    avg_salary="₹6 – ₹18 LPA",
+                    exams=["NIMCET", "CUET-PG", "MAH-MCA-CET"],
+                    fee_range="₹40,000 – ₹3,00,000 total",
+                    skills_needed=["Computer Science", "Python Programming", "Algorithms"],
+                    salary_range="₹6 – ₹18 LPA",
                     job_roles=["Software Engineer", "Full-Stack Developer", "Cloud Architect", "Data Engineer"],
                     scope="Premier postgraduate degree after BCA leading to senior software engineering and AI/cloud roles.",
                     top_colleges=["NIT Trichy", "NIT Surathkal", "University of Delhi", "JNU Delhi", "CUSAT"],
