@@ -49,10 +49,14 @@ def _paper_matches_student_scope(paper: QuestionPaper, scope) -> bool:
         return True
 
     course, curriculum, academic_year = scope
-    return bool(course and curriculum and academic_year) and (
-        (paper.course or "").strip().casefold() == course
-        and (paper.curriculum or "").strip().casefold() == curriculum
-        and normalize_academic_year(paper.academic_year) == academic_year
+    if not course or (paper.course or "").strip().casefold() != course:
+        return False
+    paper_curr = (paper.curriculum or "").strip().casefold()
+    paper_year = normalize_academic_year(paper.academic_year)
+    if not paper_curr and not paper_year:
+        return True
+    return bool(curriculum and academic_year) and (
+        paper_curr == curriculum and paper_year == academic_year
     )
 
 
@@ -61,12 +65,16 @@ def _filter_papers_to_scope(query, scope):
         return query
 
     course, curriculum, _ = scope
-    if not course or not curriculum:
+    if not course:
         return query.filter(QuestionPaper.id == -1)
 
     return query.filter(
         func.lower(func.trim(QuestionPaper.course)) == course,
-        func.lower(func.trim(QuestionPaper.curriculum)) == curriculum,
+        or_(
+            QuestionPaper.curriculum.is_(None),
+            func.trim(QuestionPaper.curriculum) == "",
+            func.lower(func.trim(QuestionPaper.curriculum)) == curriculum,
+        ),
     )
 
 
@@ -513,10 +521,14 @@ def _test_matches_student_scope(test: Test, scope) -> bool:
         return True
 
     course, curriculum, academic_year = scope
-    return bool(course and curriculum and academic_year) and (
-        (test.course or "").strip().casefold() == course
-        and (test.curriculum or "").strip().casefold() == curriculum
-        and normalize_academic_year(test.academic_year) == academic_year
+    if not course or (test.course or "").strip().casefold() != course:
+        return False
+    test_curr = (test.curriculum or "").strip().casefold()
+    test_year = normalize_academic_year(test.academic_year)
+    if not test_curr and not test_year:
+        return True
+    return bool(curriculum and academic_year) and (
+        test_curr == curriculum and test_year == academic_year
     )
 
 
@@ -525,12 +537,16 @@ def _filter_tests_to_scope(query, scope):
         return query
 
     course, curriculum, _ = scope
-    if not course or not curriculum:
+    if not course:
         return query.filter(Test.id == -1)
 
     return query.filter(
         func.lower(func.trim(Test.course)) == course,
-        func.lower(func.trim(Test.curriculum)) == curriculum,
+        or_(
+            Test.curriculum.is_(None),
+            func.trim(Test.curriculum) == "",
+            func.lower(func.trim(Test.curriculum)) == curriculum,
+        ),
     )
 
 

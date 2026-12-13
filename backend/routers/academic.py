@@ -3,7 +3,7 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
-from sqlalchemy import func
+from sqlalchemy import func, or_
 
 from database import get_db
 from academic_scope import normalize_academic_year
@@ -91,13 +91,20 @@ def list_subjects(
     if course and course.strip():
         query = query.filter(func.lower(func.trim(Subject.course)) == course.strip().lower())
     if curriculum and curriculum.strip():
-        query = query.filter(func.lower(func.trim(Subject.curriculum)) == curriculum.strip().lower())
+        query = query.filter(
+            or_(
+                Subject.curriculum.is_(None),
+                func.trim(Subject.curriculum) == "",
+                func.lower(func.trim(Subject.curriculum)) == curriculum.strip().lower(),
+            )
+        )
     subjects = query.order_by(Subject.name).all()
     normalized_year = normalize_academic_year(academic_year)
     if normalized_year:
         subjects = [
             subject for subject in subjects
-            if normalize_academic_year(subject.academic_year) == normalized_year
+            if not (subject.academic_year or "").strip()
+            or normalize_academic_year(subject.academic_year) == normalized_year
         ]
     results = []
 

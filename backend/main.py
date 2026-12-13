@@ -1162,10 +1162,14 @@ def _summary_matches_student_scope(summary: CourseSummary, scope) -> bool:
         return True
 
     course, curriculum, academic_year = scope
-    return bool(course and curriculum and academic_year) and (
-        (summary.course or "").strip().casefold() == course
-        and (summary.curriculum or "").strip().casefold() == curriculum
-        and normalize_academic_year(summary.academic_year) == academic_year
+    if not course or (summary.course or "").strip().casefold() != course:
+        return False
+    sum_curr = (summary.curriculum or "").strip().casefold()
+    sum_year = normalize_academic_year(summary.academic_year)
+    if not sum_curr and not sum_year:
+        return True
+    return bool(curriculum and academic_year) and (
+        sum_curr == curriculum and sum_year == academic_year
     )
 
 
@@ -1174,12 +1178,16 @@ def _filter_summaries_to_scope(query, scope):
         return query
 
     course, curriculum, _ = scope
-    if not course or not curriculum:
+    if not course:
         return query.filter(CourseSummary.id == -1)
 
     return query.filter(
         func.lower(func.trim(CourseSummary.course)) == course,
-        func.lower(func.trim(CourseSummary.curriculum)) == curriculum,
+        or_(
+            CourseSummary.curriculum.is_(None),
+            func.trim(CourseSummary.curriculum) == "",
+            func.lower(func.trim(CourseSummary.curriculum)) == curriculum,
+        ),
     )
 
 
