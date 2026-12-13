@@ -234,14 +234,12 @@ function App() {
         <Route
           path="/mock-tests"
           element={
-            !user ? (
-              <Navigate to="/login" replace />
-            ) : user.role === "student" ? (
+            user ? (
               <Layout user={user} onLogout={handleLogout}>
                 <MockTests user={user} />
               </Layout>
             ) : (
-              <Navigate to={getDefaultRouteForUser(user)} replace />
+              <Navigate to="/login" replace />
             )
           }
         />

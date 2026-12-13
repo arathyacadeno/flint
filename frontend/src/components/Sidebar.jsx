@@ -25,6 +25,7 @@ function Sidebar({ user, mobileOpen, onClose }) {
     { to: "/teacher/classes", label: "Classes & Marks", icon: "🏫" },
     { to: "/teacher/curriculum", label: "Subjects & Topics", icon: "📚" },
     { to: "/teacher/quizzes", label: "Quiz Questions", icon: "🎯" },
+    { to: "/mock-tests", label: "Mock Tests", icon: "📝" },
     { to: "/teacher/groups", label: "Study Groups", icon: "👥" },
     { to: "/teacher/counselling", label: "Counselling Requests", icon: "🤝" },
     { to: "/teacher/revision-notes", label: "AI Revision Review", icon: "🧠" },
