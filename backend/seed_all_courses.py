@@ -16,6 +16,9 @@ enrolled in that course sees rich, non-empty content out of the box.
 """
 import os
 import sys
+from pathlib import Path
+from reportlab.lib.pagesizes import A4
+from reportlab.pdfgen import canvas
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -337,6 +340,39 @@ COURSE_PACKS = [
 ]
 
 
+def _ensure_paper_pdf(rel_path: str, title: str, exam_name: str, subject: str, course: str, questions: list) -> str:
+    uploads_dir = Path(os.getenv("STUDYMATCH_UPLOAD_DIR", Path(__file__).resolve().parent / "uploads"))
+    pdf_path = uploads_dir / rel_path
+    pdf_path.parent.mkdir(parents=True, exist_ok=True)
+    if not pdf_path.exists():
+        c = canvas.Canvas(str(pdf_path), pagesize=A4)
+        width, height = A4
+        y = height - 60
+        c.setFont("Helvetica-Bold", 15)
+        c.drawString(50, y, title)
+        y -= 22
+        c.setFont("Helvetica", 11)
+        c.drawString(50, y, f"Course: {course}  |  Subject: {subject}  |  Exam: {exam_name}")
+        y -= 18
+        c.line(50, y, width - 50, y)
+        y -= 28
+        for idx, q in enumerate(questions, 1):
+            if y < 120:
+                c.showPage()
+                y = height - 60
+            c.setFont("Helvetica-Bold", 11)
+            c.drawString(50, y, f"Q{idx}. {q[0][:95]}")
+            y -= 18
+            c.setFont("Helvetica", 10)
+            for opt_idx, opt in enumerate(q[1]):
+                label = chr(65 + opt_idx)
+                c.drawString(70, y, f"{label}) {opt}")
+                y -= 15
+            y -= 10
+        c.save()
+    return rel_path
+
+
 def seed_all():
     Base.metadata.create_all(bind=engine)
     db = SessionLocal()
@@ -472,11 +508,20 @@ def seed_all():
 
             # 4. Approved Previous Question Paper
             paper_title = f"{pack['exam_name']} - {subj_name} (2025)"
-            if not (
+            rel_pdf = _ensure_paper_pdf(
+                f"papers/{pack['code'].lower()}_2025.pdf",
+                paper_title,
+                pack["exam_name"],
+                subj_name,
+                course,
+                pack["questions"],
+            )
+            existing_paper = (
                 db.query(QuestionPaper)
                 .filter(QuestionPaper.title == paper_title, QuestionPaper.course == course)
                 .first()
-            ):
+            )
+            if not existing_paper:
                 qp_questions = [
                     {
                         "id": idx + 1,
@@ -498,13 +543,15 @@ def seed_all():
                         academic_year=None,
                         year=2025,
                         topic_tags=[pack["topic1"], pack["topic2"]],
-                        file_path=f"/papers/{pack['code'].lower()}_2025.pdf",
+                        file_path=rel_pdf,
                         solutions=qp_questions,
                         source="teacher_uploaded",
                         approval_status="approved",
                         uploaded_by=teacher_id,
                     )
                 )
+            elif existing_paper.file_path != rel_pdf:
+                existing_paper.file_path = rel_pdf
 
             # 5. Course Summary + 3-question rapid quiz
             sum_title = f"{subj_name}: {pack['topic1']} Rapid Revision"
