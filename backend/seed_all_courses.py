@@ -498,6 +498,7 @@ def seed_all():
                         academic_year=None,
                         year=2025,
                         topic_tags=[pack["topic1"], pack["topic2"]],
+                        file_path=f"/papers/{pack['code'].lower()}_2025.pdf",
                         solutions=qp_questions,
                         source="teacher_uploaded",
                         approval_status="approved",
